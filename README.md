@@ -1,0 +1,33 @@
+# Krikbuzz Live
+Real-time cricket match centre: live score, ball-by-ball feed, predictions, leaderboard, fan chat and "Ask the match".
+
+Live link: <ADD YOUR LIVE URL>
+
+## Setup (Node 22.13+)
+    npm install
+    cp .env.example .env   # then set the values and export them
+    npm start              # http://localhost:3000
+    npm test
+
+## Test logins
+- Fan: fan@demo.test / Fan@1234
+- Admin: admin@demo.test / Admin@1234 (needed for POST /api/matches/demo/simulate)
+
+## Feature status
+| Item | Status |
+|---|---|
+| M1 Auth and roles | Done |
+| M2 Live feed and scoreboard | Done |
+| M3 Realtime and reconnect replay | Done (tested locally with 50 clients) |
+| M4 Predictions and leaderboard | Done |
+| M5 Chat, rate limit, moderation | Done |
+| M6 AI commentary and Ask the match | Done; needs GROQ_API_KEY, otherwise fallbacks |
+| M7 UI quality | Basic |
+| G1 Redis scaling | Not done |
+| G2 Innings summary | Not done |
+| Bonus | Not done |
+
+## AI usage log
+- Claude (Anthropic) generated the first version of the code, the tests and these docs.
+- <ADD what you reviewed, changed or tested yourself, and the dates>
+- The app calls a Groq model for commentary, moderation and question classification.
