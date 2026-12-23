@@ -31,3 +31,9 @@ Live link: <https://krikbuzz-live-jyh5.onrender.com/api/health>
 - Claude (Anthropic) generated the first version of the code, the tests and these docs.
 - <"Read server.js and tested login, predictions and chat on the live site on 23 Dec.">
 - The app calls a Groq model for commentary, moderation and question classification.
+
+## How it works
+- A simulator adds one ball every 2.5 seconds to the database and broadcasts it over WebSockets.
+- When a fan reconnects, the client sends its last ball number (`since`). The server sends every missed ball first, then live ones.
+- Predictions are open only for the next over. They lock when that over starts, and points are given when it ends.
+- "Ask the match" uses the AI only to pick a question type. The numbers are always calculated by code from stored balls.
