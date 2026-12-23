@@ -1,7 +1,7 @@
 # Krikbuzz Live
 Real-time cricket match centre: live score, ball-by-ball feed, predictions, leaderboard, fan chat and "Ask the match".
 
-Live link: <https://krikbuzz-live-jyh5.onrender.com/api/health>
+Live link: <https://krikbuzz-live-jyh5.onrender.com>
 
 ## Setup (Node 22.13+)
     npm install
@@ -29,7 +29,7 @@ Live link: <https://krikbuzz-live-jyh5.onrender.com/api/health>
 
 ## AI usage log
 - Claude (Anthropic) generated the first version of the code, the tests and these docs.
-- <"Read server.js and tested login, predictions and chat on the live site on 23 Dec.">
+- < I tested login, predictions, chat and Ask the match on the live site on 23 Dec.>
 - The app calls a Groq model for commentary, moderation and question classification.
 
 ## How it works
