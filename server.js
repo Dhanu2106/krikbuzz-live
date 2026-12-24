@@ -25,7 +25,7 @@ async function llm(system, user) {
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST', signal: AbortSignal.timeout(4000),
       headers: { Authorization: `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: LLM_MODEL, max_tokens: 60, temperature: 0.3,
+      body: JSON.stringify({ model: LLM_MODEL, max_tokens: 300, reasoning_effort: 'low', temperature: 0.3,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
     const d = await r.json();
     if (!r.ok) console.log('Groq error', r.status, d.error?.message);
@@ -50,6 +50,7 @@ const ended = i => { const bs = inningsBalls(i); return bs.filter(b => b.wicket)
 const squads = [['Rohit', 'Gill', 'Kohli', 'Surya', 'Rahul', 'Pandya', 'Jadeja', 'Axar', 'Kuldeep', 'Bumrah', 'Siraj'],
   ['Head', 'Warner', 'Marsh', 'Smith', 'Maxwell', 'Stoinis', 'Carey', 'Cummins', 'Starc', 'Zampa', 'Hazlewood']];
 let crease; // { innings, on, off, next }
+let lastAi = 0;
 function nextBall() {
   const last = lastBall();
   let innings = last?.innings || 1;
@@ -78,12 +79,16 @@ function nextBall() {
 
   send({ type: 'ball', ...ball, score: score(innings) });
   // AI line arrives later, so it never delays the ball
-  llm('Write one short cricket commentary line using only the given facts. Do not use any digits.', JSON.stringify(ball))
-    .then(text => {
-      if (!text || /\d/.test(text)) return;
-      run('UPDATE balls SET comm=? WHERE seq=?', text, ball.seq);
-      send({ type: 'commentary', seq: ball.seq, text });
-    });
+  // a free Groq key allows about 10 requests/minute, so AI lines only for big moments, at most one per 12 s
+  if ((wicket || runs >= 4) && Date.now() - lastAi > 12000) {
+    lastAi = Date.now();
+    llm('Write one short cricket commentary line using only the given facts. Do not use any digits.', JSON.stringify(ball))
+      .then(text => {
+        if (!text || /\d/.test(text)) return;
+        run('UPDATE balls SET comm=? WHERE seq=?', text, ball.seq);
+        send({ type: 'commentary', seq: ball.seq, text });
+      });
+  }
   return ball;
 }
 function settle(innings, over) {
