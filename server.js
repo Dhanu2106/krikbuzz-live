@@ -27,8 +27,10 @@ async function llm(system, user) {
       headers: { Authorization: `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: LLM_MODEL, max_tokens: 60, temperature: 0.3,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
-    return (await r.json()).choices?.[0]?.message?.content?.trim() || null;
-  } catch { return null; }
+    const d = await r.json();
+    if (!r.ok) console.log('Groq error', r.status, d.error?.message);
+    return d.choices?.[0]?.message?.content?.trim() || null;
+  } catch (e) { console.log('Groq failed:', e.message); return null; }
 }
 
 // ---------- score ----------
