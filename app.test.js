@@ -15,3 +15,15 @@ test('contract and 50-client fan-out', async t => {
   })));
   for (const s of got) assert.deepEqual(s, [1, 2, 3]);
 });
+
+test('a fan cannot predict the same over twice', async t => {
+  const p = spawn('node', ['server.js'], { env: { ...process.env, PORT: 3998, DB_PATH: ':memory:', BALL_MS: 600000, GROQ_API_KEY: '' } });
+  t.after(() => p.kill());
+  await new Promise(r => p.stdout.once('data', r));
+  const base = 'http://localhost:3998';
+  const post = (path, body, token) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  const { token } = await (await post('/api/auth/signup', { email: 'p@q.co', password: 'secret1', name: 'P' })).json();
+  const bet = { innings: 1, over: 1, bucket: '6-10' };
+  assert.equal((await post('/api/matches/demo/predictions', bet, token)).status, 201);
+  assert.equal((await post('/api/matches/demo/predictions', bet, token)).status, 409);
+});
