@@ -37,3 +37,9 @@ Live link: <https://krikbuzz-live-jyh5.onrender.com>
 - When a fan reconnects, the client sends its last ball number (`since`). The server sends every missed ball first, then live ones.
 - Predictions are open only for the next over. They lock when that over starts, and points are given when it ends.
 - "Ask the match" uses the AI only to pick a question type. The numbers are always calculated by code from stored balls.
+
+## Known limitations
+- SQLite and the in-memory rate limiter work with one server instance only. Several instances would need Postgres, Redis pub/sub and a shared rate limiter.
+- AI commentary is generated only for wickets and boundaries, at most once every 12 seconds, because the free Groq key allows 10 requests per minute. Other balls use a template line made from the same ball data.
+- The Render free instance can sleep and restart, which resets the database. A paid instance with a disk would fix this.
+- The UI is basic. There is no offline mode and no push notifications.
